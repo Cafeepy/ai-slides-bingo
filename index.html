@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Slides Bingo</title>
+<style>
+html,body{margin:0;background:#fff;color:#000;font:14px/1.25 Arial,Helvetica,sans-serif}
+body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#g{display:grid;grid-template-columns:repeat(5,1fr);width:min(100%,720px);border-top:1px solid #000;border-left:1px solid #000}
+#g button{all:unset;box-sizing:border-box;aspect-ratio:1;border-right:1px solid #000;border-bottom:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;cursor:pointer;overflow:hidden;font-size:clamp(8px,2.5cqw,15px);line-height:1.12;overflow-wrap:break-word;hyphens:auto}
+#g button[aria-pressed=true]{background:#000;color:#fff}
+#g button:focus-visible{outline:2px solid #000;outline-offset:-4px}
+#w{position:relative;width:min(100%,720px,100vh - 64px);width:min(100%,720px,100dvh - 64px);container-type:inline-size}
+#w #g{width:100%}
+#l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#w{isolation:isolate}
+#w #g{background:#fff}
+#l{mix-blend-mode:difference}
+#l line{stroke:#fff;stroke-width:.06;stroke-linecap:round}
+#s{all:unset;border:1px solid #000;padding:6px 14px;cursor:pointer}
+#s[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="w"><div id="g"></div><svg id="l" viewBox="0 0 5 5" aria-hidden="true"></svg></div>
+<button id="s" hidden>Save</button>
+<script>
+const FREE = "AI Generated Slides";
+const ITEMS = [
+"Random adjectives in the corner",
+"Monochrome SVG icons",
+"Different fonts for title, subheading and body",
+"M o n o s p a c e  f o n t",
+"Excessive corner rounding",
+"Punctuated. Triple. Fragments.",
+"The real X is…",
+"Transparent box, opaque border",
+"Thick border on one side of a div",
+"Two headings that mean the same thing",
+"Two coloured title",
+"Pointless caption or subtitle",
+"AI generated “realistic” image",
+"AI generated diagram",
+"Entire slide is monochrome",
+"Stupid • dot • character • as • a • divider",
+"Em dash — improperly used",
+"That one shade of green/teal",
+"It’s not just X, it’s Y",
+"The real X? Y.",
+"Claim impossible to back up",
+"No sections aligned",
+"TINY BOLD FONT IN ALL CAPS",
+"Periods on bullet points.",
+"Bold bullet: Unnecessary description.",
+"Gradient !!!",
+"AI generated data table",
+"Navy background",
+"Irrelevant extra info on the side",
+"Full sentence as a subtitle.",
+"Pointless hedging",
+"More than 5 single word fragments",
+"Separator | used | like | this",
+"“At a glance”",
+"Slide titled “Summary”",
+"Full essay on a slide",
+"(1) (2) (3) circles as bullets",
+"Pointless nested divs",
+"Visual with so many words on it",
+"Hanging “this”",
+"No noun reference, ambiguous",
+"Copula avoidance (“serves as”)",
+"What makes X land is Y",
+"X enables the V-tion of Y.",
+"Ten words between a subject and its use",
+"Table with bright colours and icons",
+"X owns Y.",
+"Every X gets its Y.",
+"Nobody knows X.",
+"Huge coloured number as a header",
+"Big heading, tiny description",
+"Too much whitespace",
+"Italic subtitle",
+"“In plain words:”",
+"Comma splice, for emphasis",
+"Dramatic title like “THE SITE”",
+"Topographic map they can’t know",
+"What the X could not Y.",
+"We combine [adjective + noun] x 3",
+"Nonsense adjective-noun pairings",
+"Noun conjugate nobody has ever used",
+"Northline / Meridian / Lake-something consulting",
+"Company named after a bird",
+"Manufactured significance",
+"Trying too hard to sound interesting",
+"Word this person has never used",
+"Zero differentiation from other firms",
+"Cream background, serif headings, gold accent",
+"“01 / WORD THING HERE” above every title",
+"Short accent bar below every title",
+"Coloured stripe down the left edge",
+"Icon inside a pale tinted circle",
+"Initials in a circle as an avatar",
+"Stat tile with words, not a number",
+"Invented example data with a disclaimer",
+"“Source:” line on every slide",
+"Pill-shaped chips",
+"Custom chart built from divs",
+"“We recommend” plus numbered next steps"
+];
+const pool = ITEMS.slice();
+for (let i = pool.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
+  [pool[i], pool[j]] = [pool[j], pool[i]];
+}
+const cells = pool.slice(0, 24);
+cells.splice(12, 0, FREE);
+const g = document.getElementById("g");
+const on = cells.map((_, i) => i === 12);
+cells.forEach((t, i) => {
+  const b = document.createElement("button");
+  b.textContent = t;
+  b.setAttribute("aria-pressed", on[i]);
+  b.onclick = () => { on[i] = !on[i]; b.setAttribute("aria-pressed", on[i]); draw(); };
+  g.appendChild(b);
+});
+const LINES = [];
+for (let k = 0; k < 5; k++) {
+  LINES.push([0, 1, 2, 3, 4].map(n => k * 5 + n));
+  LINES.push([0, 1, 2, 3, 4].map(n => n * 5 + k));
+}
+LINES.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+const wins = () => LINES.filter(l => l.every(i => on[i])).map(l => {
+  const a = l[0], b = l[4];
+  return [a % 5 + .5, Math.floor(a / 5) + .5, b % 5 + .5, Math.floor(b / 5) + .5];
+});
+function draw() {
+  const svg = document.getElementById("l");
+  svg.textContent = "";
+  for (const [x1, y1, x2, y2] of wins()) {
+    const e = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    e.setAttribute("x1", x1); e.setAttribute("y1", y1); e.setAttribute("x2", x2); e.setAttribute("y2", y2);
+    svg.appendChild(e);
+  }
+}
+
+function png() {
+  const N = 300, P = 20, W = N * 5 + 2, c = document.createElement("canvas");
+  c.width = c.height = W;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, W);
+  x.font = "24px Arial, Helvetica, sans-serif";
+  x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 2;
+  cells.forEach((t, i) => {
+    const cx = 1 + (i % 5) * N, cy = 1 + Math.floor(i / 5) * N;
+    x.fillStyle = on[i] ? "#000" : "#fff"; x.fillRect(cx, cy, N, N);
+    x.strokeStyle = "#000"; x.strokeRect(cx, cy, N, N);
+    const lines = []; let line = "";
+    for (const w of t.split(" ")) {
+      const test = line ? line + " " + w : w;
+      if (line && x.measureText(test).width > N - 2 * P) { lines.push(line); line = w; } else line = test;
+    }
+    lines.push(line);
+    x.fillStyle = on[i] ? "#fff" : "#000";
+    lines.forEach((l, k) => x.fillText(l, cx + N / 2, cy + N / 2 + (k - (lines.length - 1) / 2) * 30, N - 2 * P));
+  });
+  x.globalCompositeOperation = "difference"; x.strokeStyle = "#fff"; x.lineWidth = 18; x.lineCap = "round";
+  for (const [x1, y1, x2, y2] of wins()) {
+    x.beginPath(); x.moveTo(1 + x1 * N, 1 + y1 * N); x.lineTo(1 + x2 * N, 1 + y2 * N); x.stroke();
+  }
+  return new Promise(r => c.toBlob(r, "image/png"));
+}
+function stamp() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "_" + p(d.getHours()) + "-" + p(d.getMinutes()) + "-" + p(d.getSeconds());
+}
+(async () => {
+  const s = document.getElementById("s");
+  const name = () => "ai-slides-bingo_" + stamp() + ".png";
+  if (!window.claude) {
+    s.hidden = false;
+    s.onclick = async () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(await png());
+      a.download = name();
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    return;
+  }
+  const dl = await window.claude.use("downloads");
+  if (!dl) return;
+  s.hidden = false;
+  s.onclick = async () => {
+    try { await dl.save({ filename: name(), data: await png() }); } catch (e) {}
+  };
+})();
+</script>
+</body>
+</html>
