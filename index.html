@@ -8,21 +8,25 @@
 html,body{margin:0;background:#fff;color:#000;font:14px/1.25 Arial,Helvetica,sans-serif}
 body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
 #g{display:grid;grid-template-columns:repeat(5,1fr);width:min(100%,720px);border-top:1px solid #000;border-left:1px solid #000}
-#g button{all:unset;box-sizing:border-box;aspect-ratio:1;border-right:1px solid #000;border-bottom:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;cursor:pointer;overflow:hidden;font-size:clamp(8px,2.5cqw,15px);line-height:1.12;overflow-wrap:break-word;hyphens:auto}
+#g button{all:unset;box-sizing:border-box;aspect-ratio:1;border-right:1px solid #000;border-bottom:1px solid #000;display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;cursor:pointer;overflow:hidden;font-size:clamp(8px,2.5cqw,15px);line-height:1.12;overflow-wrap:break-word}
+#g button span{display:block;max-width:100%}
 #g button[aria-pressed=true]{background:#000;color:#fff}
 #g button:focus-visible{outline:2px solid #000;outline-offset:-4px}
-#w{position:relative;width:min(100%,720px,100vh - 64px);width:min(100%,720px,100dvh - 64px);container-type:inline-size}
+#w{position:relative;width:min(100%,720px,100vh - 112px);width:min(100%,720px,100dvh - 112px);container-type:inline-size}
 #w #g{width:100%}
 #l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #w{isolation:isolate}
 #w #g{background:#fff}
 #l{mix-blend-mode:difference}
 #l line{stroke:#fff;stroke-width:.06;stroke-linecap:round}
+#t{all:unset;box-sizing:border-box;width:min(100%,720px);text-align:center;font-weight:bold;font-size:22px;line-height:1.2;padding:2px 0;border-bottom:1px solid transparent}
+#t:hover,#t:focus{border-bottom-color:#000}
 #s{all:unset;border:1px solid #000;padding:6px 14px;cursor:pointer}
 #s[hidden]{display:none}
 </style>
 </head>
 <body>
+<input id="t" value="AI Slop Slides" maxlength="60" aria-label="Title" spellcheck="false" autocomplete="off">
 <div id="w"><div id="g"></div><svg id="l" viewBox="0 0 5 5" aria-hidden="true"></svg></div>
 <button id="s" hidden>Save</button>
 <script>
@@ -95,8 +99,10 @@ const ITEMS = [
 "Trying too hard to sound interesting",
 "Word this person has never used",
 "Zero differentiation from other firms",
+"Meaningless personification",
+"Where X, Y",
 "Cream background, serif headings, gold accent",
-"“01 / WORD THING HERE” above every title",
+"“01 / THE PROJECT” above every title",
 "Short accent bar below every title",
 "Coloured stripe down the left edge",
 "Icon inside a pale tinted circle",
@@ -108,6 +114,9 @@ const ITEMS = [
 "Custom chart built from divs",
 "“We recommend” plus numbered next steps"
 ];
+const DEF = "AI Slop Slides", ti = document.getElementById("t");
+ti.value = DEF;
+ti.onkeydown = e => { if (e.key === "Enter") ti.blur(); };
 const pool = ITEMS.slice();
 for (let i = pool.length - 1; i > 0; i--) {
   const j = Math.floor(Math.random() * (i + 1));
@@ -119,11 +128,32 @@ const g = document.getElementById("g");
 const on = cells.map((_, i) => i === 12);
 cells.forEach((t, i) => {
   const b = document.createElement("button");
-  b.textContent = t;
+  const sp = document.createElement("span");
+  sp.textContent = t;
+  b.appendChild(sp);
   b.setAttribute("aria-pressed", on[i]);
   b.onclick = () => { on[i] = !on[i]; b.setAttribute("aria-pressed", on[i]); draw(); };
   g.appendChild(b);
 });
+function fit() {
+  for (const b of g.children) {
+    const sp = b.firstChild;
+    b.style.fontSize = "";
+    let f = parseFloat(getComputedStyle(b).fontSize);
+    while (f > 4 && (sp.offsetHeight > b.clientHeight - 6 || sp.scrollWidth > b.clientWidth - 6)) {
+      f -= .5; b.style.fontSize = f + "px";
+    }
+  }
+  ti.style.fontSize = "";
+  let f = parseFloat(getComputedStyle(ti).fontSize);
+  const m = document.createElement("canvas").getContext("2d");
+  const tw = () => { m.font = "bold " + f + "px Arial, Helvetica, sans-serif"; return m.measureText(ti.value).width; };
+  while (f > 8 && tw() > ti.clientWidth - 4) { f -= .5; ti.style.fontSize = f + "px"; }
+}
+fit();
+addEventListener("resize", fit);
+if (window.ResizeObserver) new ResizeObserver(fit).observe(g);
+ti.addEventListener("input", fit);
 const LINES = [];
 for (let k = 0; k < 5; k++) {
   LINES.push([0, 1, 2, 3, 4].map(n => k * 5 + n));
@@ -145,14 +175,20 @@ function draw() {
 }
 
 function png() {
-  const N = 300, P = 20, W = N * 5 + 2, c = document.createElement("canvas");
-  c.width = c.height = W;
+  const N = 300, P = 20, W = N * 5 + 2, T = 120, c = document.createElement("canvas");
+  c.width = W; c.height = W + T;
   const x = c.getContext("2d");
-  x.fillStyle = "#fff"; x.fillRect(0, 0, W, W);
-  x.font = "24px Arial, Helvetica, sans-serif";
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, W + T);
   x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 2;
+  x.fillStyle = "#000";
+  for (let f = 56; f >= 16; f -= 2) {
+    x.font = "bold " + f + "px Arial, Helvetica, sans-serif";
+    if (x.measureText(ti.value.trim() || DEF).width <= W - 2 * P) break;
+  }
+  x.fillText(ti.value.trim() || DEF, W / 2, T / 2, W - 2 * P);
+  x.font = "24px Arial, Helvetica, sans-serif";
   cells.forEach((t, i) => {
-    const cx = 1 + (i % 5) * N, cy = 1 + Math.floor(i / 5) * N;
+    const cx = 1 + (i % 5) * N, cy = T + 1 + Math.floor(i / 5) * N;
     x.fillStyle = on[i] ? "#000" : "#fff"; x.fillRect(cx, cy, N, N);
     x.strokeStyle = "#000"; x.strokeRect(cx, cy, N, N);
     const lines = []; let line = "";
@@ -166,7 +202,7 @@ function png() {
   });
   x.globalCompositeOperation = "difference"; x.strokeStyle = "#fff"; x.lineWidth = 18; x.lineCap = "round";
   for (const [x1, y1, x2, y2] of wins()) {
-    x.beginPath(); x.moveTo(1 + x1 * N, 1 + y1 * N); x.lineTo(1 + x2 * N, 1 + y2 * N); x.stroke();
+    x.beginPath(); x.moveTo(1 + x1 * N, T + 1 + y1 * N); x.lineTo(1 + x2 * N, T + 1 + y2 * N); x.stroke();
   }
   return new Promise(r => c.toBlob(r, "image/png"));
 }
