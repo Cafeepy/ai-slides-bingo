@@ -114,7 +114,7 @@ const ITEMS = [
 "Custom chart built from divs",
 "“We recommend” plus numbered next steps"
 ];
-const DEF = "AI Slop Slides", ti = document.getElementById("t");
+const DEF = "AI Slop Slides Bingo", ti = document.getElementById("t");
 ti.value = DEF;
 ti.onkeydown = e => { if (e.key === "Enter") ti.blur(); };
 const pool = ITEMS.slice();
@@ -174,6 +174,7 @@ function draw() {
   }
 }
 
+/*
 function png() {
   const N = 300, P = 20, W = N * 5 + 2, T = 120, c = document.createElement("canvas");
   c.width = W; c.height = W + T;
@@ -206,6 +207,8 @@ function png() {
   }
   return new Promise(r => c.toBlob(r, "image/png"));
 }
+*/
+
 function stamp() {
   const d = new Date(), p = n => String(n).padStart(2, "0");
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "_" + p(d.getHours()) + "-" + p(d.getMinutes()) + "-" + p(d.getSeconds());
@@ -213,24 +216,20 @@ function stamp() {
 (async () => {
   const s = document.getElementById("s");
   const name = () => "ai-slides-bingo_" + stamp() + ".png";
-  if (!window.claude) {
-    s.hidden = false;
-    s.onclick = async () => {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(await png());
-      a.download = name();
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    };
-    return;
-  }
-  const dl = await window.claude.use("downloads");
-  if (!dl) return;
   s.hidden = false;
   s.onclick = async () => {
-    try { await dl.save({ filename: name(), data: await png() }); } catch (e) {}
+    window.print();
+    /*
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(await png());
+    a.download = name();
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    */
   };
-})();
+  return;
+  }
+)();
 </script>
 </body>
 </html>
