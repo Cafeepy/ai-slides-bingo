@@ -15,18 +15,21 @@ body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
 #w{position:relative;width:min(100%,720px,100vh - 112px);width:min(100%,720px,100dvh - 112px);container-type:inline-size}
 #w #g{width:100%}
 #l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#w{isolation:isolate}
+#w{isolation:isolate;}
 #w #g{background:#fff}
 #l{mix-blend-mode:difference}
 #l line{stroke:#fff;stroke-width:.06;stroke-linecap:round}
-#t{all:unset;box-sizing:border-box;width:min(100%,720px);text-align:center;font-weight:bold;font-size:22px;line-height:1.2;padding:2px 0;border-bottom:1px solid transparent}
+#t{all:unset;box-sizing:border-box;width:min(100%,720px);text-align:center;font-weight:bold;font-size:x-large;line-height:1.2;padding:2px 0;border-bottom:1px solid transparent}
 #t:hover,#t:focus{border-bottom-color:#000}
 #s{all:unset;border:1px solid #000;padding:6px 14px;cursor:pointer}
 #s[hidden]{display:none}
+#time{row-gap:0; position:relative;width:min(100%,720px,100vh - 112px);width:min(100%,720px,100dvh - 112px);container-type:inline-size; margin:0; isolation:isolate}
+#time p{font-size:clamp(8px,2.25cqw,15px); display:inline-block; margin:0}
 </style>
 </head>
 <body>
-<input id="t" value="AI Slop Slides" maxlength="60" aria-label="Title" spellcheck="false" autocomplete="off">
+<input id="t" placeholder="Title of slop presentation" maxlength="60" aria-label="Title" spellcheck="false" autocomplete="off">
+<div id="time"><p id="timestamp" style="float: left"></p><p id="elapsed" style="float: right"><b>Elapsed:</b> 00:00:00</p></div>
 <div id="w"><div id="g"></div><svg id="l" viewBox="0 0 5 5" aria-hidden="true"></svg></div>
 <button id="s" hidden>Save</button>
 <script>
@@ -51,70 +54,97 @@ const ITEMS = [
 "Em dash — improperly used",
 "That one shade of green/teal",
 "It’s not just X, it’s Y",
-"The real X? Y.",
+"Aggressive two-tone colour palette",
 "Claim impossible to back up",
 "No sections aligned",
 "TINY BOLD FONT IN ALL CAPS",
+"Table headings that aren't nouns",
 "Periods on bullet points.",
 "Bold bullet: Unnecessary description.",
 "Gradient !!!",
 "AI generated data table",
-"Navy background",
-"Irrelevant extra info on the side",
+"Navy blue background",
+"Irrelevant extra info under every heading",
 "Full sentence as a subtitle.",
 "Pointless hedging",
 "More than 5 single word fragments",
 "Separator | used | like | this",
+"Slash / used / for / separation ",
 "“At a glance”",
 "Slide titled “Summary”",
 "Full essay on a slide",
-"(1) (2) (3) circles as bullets",
+"Every bullet has a different colour",
 "Pointless nested divs",
 "Visual with so many words on it",
 "Hanging “this”",
 "No noun reference, ambiguous",
 "Copula avoidance (“serves as”)",
-"What makes X land is Y",
-"X enables the V-tion of Y.",
-"Ten words between a subject and its use",
+"What X, and why Y",
+"Overly confident for no reason",
 "Table with bright colours and icons",
-"X owns Y.",
-"Every X gets its Y.",
-"Nobody knows X.",
+"Assertion 1. Assertion 2.",
 "Huge coloured number as a header",
 "Big heading, tiny description",
 "Too much whitespace",
 "Italic subtitle",
 "“In plain words:”",
 "Comma splice, for emphasis",
-"Dramatic title like “THE SITE”",
-"Topographic map they can’t know",
-"What the X could not Y.",
-"We combine [adjective + noun] x 3",
+"Dramatic title like “THE PLAN”",
+"Complex visual they can’t possibly know",
+"[adjective + noun] x 3",
 "Nonsense adjective-noun pairings",
 "Noun conjugate nobody has ever used",
-"Northline / Meridian / Lake-something consulting",
-"Company named after a bird",
 "Manufactured significance",
 "Trying too hard to sound interesting",
 "Word this person has never used",
-"Zero differentiation from other firms",
+"Zero differentiation from other presentations",
 "Meaningless personification",
-"Where X, Y",
 "Cream background, serif headings, gold accent",
 "“01 / THE PROJECT” above every title",
 "Short accent bar below every title",
 "Coloured stripe down the left edge",
 "Icon inside a pale tinted circle",
-"Initials in a circle as an avatar",
+"Avatars in a bold-coloured circle",
 "Stat tile with words, not a number",
 "Invented example data with a disclaimer",
 "“Source:” line on every slide",
 "Pill-shaped chips",
 "Custom chart built from divs",
-"“We recommend” plus numbered next steps"
+"“We recommend” plus numbered next steps",
+"Random call-to-action on every slide",
+"Single sentence at bottom of every slide",
+"Slide titles start with “What”",
+"Slide titles end with a verb",
+"Semicolons; in a bullet point",
 ];
-const DEF = "AI Slop Slides Bingo", ti = document.getElementById("t");
+
+function stamp(d) {
+  p = n => String(n).padStart(2, "0");
+  if(d.getTimezoneOffset() <= 0){tz = "+"} else {tz = "-"};
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) + " UTC" + tz + p(Math.abs(d.getTimezoneOffset()/60));
+}
+ts = document.getElementById("timestamp");
+ts.innerHTML = "<b>Generated:</b> " + stamp(new Date());
+
+
+const el = document.getElementById("elapsed");
+let timerInterval;
+let startTime;
+startTime = new Date();
+timerInterval = setInterval(updateTimer, 1000);
+
+function updateTimer() {
+    const currentTime = new Date();
+    const elapsedTime = new Date(currentTime - startTime);
+
+    const hours = String(elapsedTime.getUTCHours()).padStart(2, '0');
+    const minutes = String(elapsedTime.getUTCMinutes()).padStart(2, '0');
+    const seconds = String(elapsedTime.getUTCSeconds()).padStart(2, '0');
+
+    el.innerHTML = "<b>Elapsed:</b> " + `${hours}:${minutes}:${seconds}`;
+}
+
+const DEF = "", ti = document.getElementById("t");
 ti.value = DEF;
 ti.onkeydown = e => { if (e.key === "Enter") ti.blur(); };
 const pool = ITEMS.slice();
@@ -174,58 +204,12 @@ function draw() {
   }
 }
 
-/*
-function png() {
-  const N = 300, P = 20, W = N * 5 + 2, T = 120, c = document.createElement("canvas");
-  c.width = W; c.height = W + T;
-  const x = c.getContext("2d");
-  x.fillStyle = "#fff"; x.fillRect(0, 0, W, W + T);
-  x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 2;
-  x.fillStyle = "#000";
-  for (let f = 56; f >= 16; f -= 2) {
-    x.font = "bold " + f + "px Arial, Helvetica, sans-serif";
-    if (x.measureText(ti.value.trim() || DEF).width <= W - 2 * P) break;
-  }
-  x.fillText(ti.value.trim() || DEF, W / 2, T / 2, W - 2 * P);
-  x.font = "24px Arial, Helvetica, sans-serif";
-  cells.forEach((t, i) => {
-    const cx = 1 + (i % 5) * N, cy = T + 1 + Math.floor(i / 5) * N;
-    x.fillStyle = on[i] ? "#000" : "#fff"; x.fillRect(cx, cy, N, N);
-    x.strokeStyle = "#000"; x.strokeRect(cx, cy, N, N);
-    const lines = []; let line = "";
-    for (const w of t.split(" ")) {
-      const test = line ? line + " " + w : w;
-      if (line && x.measureText(test).width > N - 2 * P) { lines.push(line); line = w; } else line = test;
-    }
-    lines.push(line);
-    x.fillStyle = on[i] ? "#fff" : "#000";
-    lines.forEach((l, k) => x.fillText(l, cx + N / 2, cy + N / 2 + (k - (lines.length - 1) / 2) * 30, N - 2 * P));
-  });
-  x.globalCompositeOperation = "difference"; x.strokeStyle = "#fff"; x.lineWidth = 18; x.lineCap = "round";
-  for (const [x1, y1, x2, y2] of wins()) {
-    x.beginPath(); x.moveTo(1 + x1 * N, T + 1 + y1 * N); x.lineTo(1 + x2 * N, T + 1 + y2 * N); x.stroke();
-  }
-  return new Promise(r => c.toBlob(r, "image/png"));
-}
-*/
-
-function stamp() {
-  const d = new Date(), p = n => String(n).padStart(2, "0");
-  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + "_" + p(d.getHours()) + "-" + p(d.getMinutes()) + "-" + p(d.getSeconds());
-}
 (async () => {
   const s = document.getElementById("s");
   const name = () => "ai-slides-bingo_" + stamp() + ".png";
   s.hidden = false;
   s.onclick = async () => {
     window.print();
-    /*
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(await png());
-    a.download = name();
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    */
   };
   return;
   }
