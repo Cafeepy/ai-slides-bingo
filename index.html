@@ -24,14 +24,15 @@ body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
 #s{all:unset;border:1px solid #000;padding:6px 14px;cursor:pointer}
 #s[hidden]{display:none}
 #time{row-gap:0; position:relative;width:min(100%,720px,100vh - 112px);width:min(100%,720px,100dvh - 112px);container-type:inline-size; margin:0; isolation:isolate}
-#time p{font-size:clamp(8px,2.25cqw,15px); display:inline-block; margin:0}
+#time button{all:unset; font-size:clamp(8px,2.25cqw,15px); display:inline-block; margin:0}
 </style>
 </head>
 <body>
 <input id="t" placeholder="Title of slop presentation" maxlength="60" aria-label="Title" spellcheck="false" autocomplete="off">
-<div id="time"><p id="timestamp" style="float: left"></p><p id="elapsed" style="float: right"><b>Elapsed:</b> 00:00:00</p></div>
+<div id="time"><button id="timestamp" style="float: left;"></button><button id="elapsed" style="float: right"><b>Elapsed:</b> 00:00:00</button></div>
 <div id="w"><div id="g"></div><svg id="l" viewBox="0 0 5 5" aria-hidden="true"></svg></div>
 <button id="s" hidden>Save</button>
+<script type="text/javascript" src="tinycolor.js"></script>
 <script>
 const FREE = "AI Generated Slides";
 const ITEMS = [
@@ -125,7 +126,8 @@ function stamp(d) {
 }
 ts = document.getElementById("timestamp");
 ts.innerHTML = "<b>Generated:</b> " + stamp(new Date());
-
+ts.style.color = "#000"
+ts.onclick = () => {if(tinycolor(ts.style.color).toRgbString() === tinycolor("#000").toRgbString()){ts.style.color = "#fff"} else {ts.style.color = "#000"}};
 
 const el = document.getElementById("elapsed");
 let timerInterval;
@@ -143,6 +145,8 @@ function updateTimer() {
 
     el.innerHTML = "<b>Elapsed:</b> " + `${hours}:${minutes}:${seconds}`;
 }
+el.onclick = () => {if(tinycolor(el.style.color).toRgbString() === tinycolor("#000").toRgbString()){el.style.color = "#fff"} else {el.style.color = "#000"}};
+
 
 const DEF = "", ti = document.getElementById("t");
 ti.value = DEF;
