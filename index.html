@@ -5,53 +5,62 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Slides Bingo</title>
 <style>
-:root {color-scheme: light dark;
-  --page-bg: #fff;
-  --page-text: #000;
-  --border: #000;
-  --button-pressed: #000;
-  --button-pressed-text: #fff;
-  --line-color: #fff;
+:root {
+  color-scheme: light dark;
+  --grid-width: min(100%,720px,100vh - 75px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --page-bg: #000;
-    --page-text: #fff;
-    --border: #fff;
-    --button-pressed: #fff;
-    --button-pressed-text: #000;
-    --line-color: #000;
-  }
-}
 html,body{margin:0;background:var(--page-bg);color:var(--page-text);font:14px/1.25 Arial,Helvetica,sans-serif}
-body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:8px}
-#g{display:grid;grid-template-columns:repeat(5,1fr);width:min(100%,720px);border-top:1px solid var(--border);border-left:1px solid var(--border)}
-#g button{all:unset;box-sizing:border-box;aspect-ratio:1;border-right:1px solid var(--border);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;cursor:pointer;overflow:hidden;font-size:clamp(8px,2.5cqw,15px);line-height:1.12;overflow-wrap:break-word}
+body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
+#g{display:grid; grid-template-columns:repeat(5,1fr); width:min(100%,720px)}
+#g button{all:unset; margin:2px; background-color:var(--button); border-radius:20%; box-sizing:border-box; aspect-ratio:1; display:flex; align-items:center; justify-content:center; text-align:center; padding:3px; cursor:pointer; overflow:hidden; font-size:clamp(8px,2.5cqw,15px); line-height:1.12; overflow-wrap:break-word}
 #g button span{display:block;max-width:100%}
 #g button[aria-pressed=true]{background:var(--button-pressed);color:var(--button-pressed-text)}
-#g button:focus-visible{outline:2px solid var(--border);outline-offset:-4px}
-#w{position:relative;width:min(100%,720px,100vh - 112px);width:min(100%,720px,100dvh - 112px);container-type:inline-size}
+#g button:focus-visible{outline:2px solid var(--border); outline-offset:-2px;}
+#g button:hover{outline:1px solid var(--border); background-color:var(--button-hover)}
+#g button[aria-pressed=true]:hover{background-color: var(--button-pressed-hover);}
+#w{position:relative; width:var(--grid-width); container-type:inline-size}
 #w #g{width:100%}
-#l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#l{position:absolute; inset:0; width:100%; height:100%; pointer-events:none}
 #w{isolation:isolate;}
 #w #g{background:var(--page-bg)}
-#l{mix-blend-mode:difference}
-#l line{stroke:var(--line-color);stroke-width:.06;stroke-linecap:round}
-#t{all:unset;box-sizing:border-box;width:min(100%,720px);text-align:center;font-weight:bold;font-size:x-large;line-height:1.2;padding:2px 0;border-bottom:1px solid transparent}
-#t:hover,#t:focus{border-bottom-color:var(--border)}
-#s{all:unset;border:1px solid var(--border);padding:6px 14px;cursor:pointer}
-#s[hidden]{display:none}
-#time{row-gap:0; position:relative;width:min(100%,720px,100vh - 112px);width:min(100%,720px,100dvh - 112px);container-type:inline-size; margin:0; isolation:isolate}
-#time button{all:unset; font-size:clamp(8px,2.25cqw,15px); display:inline-block; margin:0}
+#l{mix-blend-mode:normal; opacity: 80%;}
+#l line{
+  stroke:var(--line-color);
+  stroke-width:.1;
+  stroke-linecap:round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: dash 10s ease-in forwards;
+}
+@keyframes dash {to{stroke-dashoffset: 0}}
+#l line.drawn{stroke-dashoffset: 0; animation:none}
+#t{all:unset;box-sizing:border-box;width:var(--grid-width);text-align:center;font-weight:bold;font-size:x-large;line-height:1.2;padding:2px 0;border-bottom:1px solid transparent}
+#t:hover,#t:focus{border-bottom:1px solid var(--border)}
+#s{all:unset; border-radius:8px; padding:4px 12px; cursor:pointer; color:var(--button-hover)}
+#s:hover{background-color:var(--button); color:var(--page-text)}
+#time{background-color:var(--page-bg); border-radius: 8px; border:0; width:calc(var(--grid-width) * 0.99); container-type:inline-size; margin:0; isolation:isolate; padding:3px 6px}
+#time input{display:none}
+#time p{font-size:clamp(8px,2.25cqw,15px); display:inline-block; margin:0; color:var(--page-text);}
+#time input:checked ~ p{color:var(--page-bg)}
+#time input:hover ~ p{color:var(--page-text)}
+#time input:checked:hover ~ p{color:var(--button-hover)}
+#time:hover{background-color:var(--button); color:var(--button);}
+#theme{all:unset; border-radius:8px; color: var(--button-hover); fill:var(--page-text); position:absolute; top:10px; right:10px;}
 </style>
 </head>
 <body>
+<button id="theme">
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20m0-1.5v-17a8.5 8.5 0 0 1 0 17"/></svg>
+</button>
 <input id="t" placeholder="Title of slop presentation" maxlength="60" aria-label="Title" spellcheck="false" autocomplete="off">
-<div id="time"><button id="timestamp" style="float: left;"></button><button id="elapsed" style="float: right"><b>Elapsed:</b> 00:00:00</button></div>
+<label id="time"><div>
+  <input type="checkbox"></input>
+  <p id="timestamp" style="float: left;"></p>
+  <p id="elapsed" style="float: right"><b>Elapsed:</b> 00:00:00</p>
+</div></label>
 <div id="w"><div id="g"></div><svg id="l" viewBox="0 0 5 5" aria-hidden="true"></svg></div>
 <button id="s" hidden>Save</button>
-<script type="text/javascript" src="tinycolor.js"></script>
 <script>
 const FREE = "AI Generated Slides";
 const ITEMS = [
@@ -140,14 +149,75 @@ const ITEMS = [
 "“What comes next”",
 ];
 
+const THEMES = [
+  [
+    ["--page-bg", "#FAF7EF"],
+    ["--page-text", "#483D3F"],
+    ["--border", "#77685D"],
+    ["--button", "#E6E1DB"],
+    ["--button-hover", "#B4ADA7"],
+    ["--button-pressed-hover", "#413A3B"],
+    ["--button-pressed", "#77685D"],
+    ["--button-pressed-text", "#FFFFFF"],
+    ["--line-color", "#FFFFFF"],
+  ],
+  [
+    ["--page-bg", "#0A0A0A"],
+    ["--page-text", "#FFFAFF"],
+    ["--border", "#D0CFCF"],
+    ["--button", "#3E3C3E"],
+    ["--button-hover", "#7A7D7D"],
+    ["--button-pressed-hover", "#FFFFFF"],
+    ["--button-pressed", "#FFFAFF"],
+    ["--button-pressed-text", "#3E3C3E"],
+    ["--line-color", "#7A7D7D"],
+  ],
+  [
+    ["--page-bg", "#F1F7F8"],
+    ["--page-text", "#2C4263"],
+    ["--border", "#2C4263"],
+    ["--button", "#D6E1EB"],
+    ["--button-hover", "#ADC0D7"],
+    ["--button-pressed-hover", "#5173A4"],
+    ["--button-pressed", "#2C4263"],
+    ["--button-pressed-text", "#F1F7F8"],
+    ["--line-color", "#D6E1EB"],
+  ]
+];
+
+let current_theme;
+
+function update_color_theme() {
+  for (const [k, v] of THEMES[current_theme]) {
+    document.documentElement.style.setProperty(k, v);
+  }
+}
+
+document.getElementById("theme").onclick = () => {current_theme = (current_theme + 1) % THEMES.length; update_color_theme()};
+
+function system_prefers_dark() {
+  current_theme = 0;
+  if (window.matchMedia) {
+    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      current_theme = 1;
+    }
+  }
+  update_color_theme();
+}
+
+system_prefers_dark();
+if (window.matchMedia) {
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", system_prefers_dark)
+}
+
+
 function stamp(d) {
   p = n => String(n).padStart(2, "0");
   if(d.getTimezoneOffset() <= 0){tz = "+"} else {tz = "-"};
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds()) + " UTC" + tz + p(Math.abs(d.getTimezoneOffset()/60));
 }
-ts = document.getElementById("timestamp");
+const ts = document.getElementById("timestamp");
 ts.innerHTML = "<b>Generated:</b> " + stamp(new Date());
-ts.onclick = () => {clr = tinycolor(ts.style.color).toRgb(); ts.style.color = tinycolor({r: 255-clr.r, g: 255-clr.g, b: 255-clr.b}).toRgbString()};
 
 const el = document.getElementById("elapsed");
 let timerInterval;
@@ -165,8 +235,6 @@ function updateTimer() {
 
     el.innerHTML = "<b>Elapsed:</b> " + `${hours}:${minutes}:${seconds}`;
 }
-el.onclick = () => {clr = tinycolor(el.style.color).toRgb(); el.style.color = tinycolor({r: 255-clr.r, g: 255-clr.g, b: 255-clr.b}).toRgbString()};
-
 
 const DEF = "", ti = document.getElementById("t");
 ti.value = DEF;
@@ -218,19 +286,37 @@ const wins = () => LINES.filter(l => l.every(i => on[i])).map(l => {
   const a = l[0], b = l[4];
   return [a % 5 + .5, Math.floor(a / 5) + .5, b % 5 + .5, Math.floor(b / 5) + .5];
 });
+
+lastWins = [];
+drawnLines = [];
+
+function neg_intersect(array1, array2){
+  return array1.filter(v => (array2.find(i => JSON.stringify(i) === JSON.stringify(v)) === undefined));
+}
+
 function draw() {
   const svg = document.getElementById("l");
-  svg.textContent = "";
-  for (const [x1, y1, x2, y2] of wins()) {
+  winState = wins();
+  newWins = neg_intersect(winState, lastWins);
+  lostWins = neg_intersect(lastWins, winState);
+  for (const win of lostWins) {
+    const i = lastWins.findIndex(v => v === win);
+    svg.removeChild(drawnLines[i]);
+    drawnLines.splice(i, 1);
+    lastWins.splice(i, 1);
+  }
+  for (const [x1, y1, x2, y2] of newWins) {
     const e = document.createElementNS("http://www.w3.org/2000/svg", "line");
     e.setAttribute("x1", x1); e.setAttribute("y1", y1); e.setAttribute("x2", x2); e.setAttribute("y2", y2);
     svg.appendChild(e);
+    drawnLines.push(e);
   }
+  lastWins = lastWins.concat(newWins);
+  console.log(lastWins);
 }
 
 (async () => {
   const s = document.getElementById("s");
-  const name = () => "ai-slides-bingo_" + stamp() + ".png";
   s.hidden = false;
   s.onclick = async () => {
     window.print();
