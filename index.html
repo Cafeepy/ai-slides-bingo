@@ -26,7 +26,7 @@ body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
   transition: all var(--transtime) ease-out;}
 #g button span{display:block;max-width:100%}
 #g button[aria-pressed=true]{background:var(--button-pressed);color:var(--button-pressed-text)}
-#g button:focus-visible{outline:2px solid var(--border); outline-offset:-2px;}
+#g button:focus-visible{outline:2px solid var(--border); outline-offset:-2px; transition: all 0s;}
 #g button:hover{outline:2px solid var(--border); background-color:var(--button-hover);
   transition: all 0s;}
 #g button[aria-pressed=true]:hover{background-color: var(--button-pressed-hover);}
@@ -47,12 +47,19 @@ body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
 @keyframes dash {to{stroke-dashoffset: 0}}
 #l line.drawn{stroke-dashoffset: 0; animation:none}
 #t{all:unset; box-sizing:border-box; width:var(--grid-width); text-align:center; border-radius: 10px;
-  font-weight:bold; font-size:x-large; line-height:1.2; padding:2px 0; border:1px solid transparent; outline:0;}
+  font-weight:bold; font-size:x-large; line-height:1.2; padding:2px 0; border:1px solid transparent; outline:0;
+  transition: background-color var(--transtime) ease-out}
 #t:hover,#t:focus{outline:2px solid var(--border); outline-offset: -2px;}
+#t:hover{background-color: var(--button); color: var(--page-text); transition: background-color 0s;}
+#t:hover::placeholder{color: var(--border); transition: color 0s;}
 #t::placeholder{color:var(--button-hover); transition: color var(--transtime) ease-out;}
-#s{all:unset; border-radius:8px; padding:4px 12px; cursor:pointer; color:var(--button-hover)}
-#s:hover{background-color:var(--button); color:var(--page-text); outline:2px solid var(--border)}
-#s:focus-visible{outline:2px solid var(--border); outline-offset: -2px;}
+#s{all:unset; border-radius:8px; padding:4px 12px; cursor:pointer; color:var(--button-hover);
+  transition: color var(--transtime) ease-out;
+  transition: background-color var(--transtime) ease-out;}
+#s:hover{background-color:var(--button); color:var(--page-text); outline:2px solid var(--border);
+  transition: all 0s;}
+#s:focus-visible{outline:2px solid var(--border); outline-offset: -2px;
+  transition: all 0s;}
 #time{fill-opacity: 0; border-radius: 8px; width:calc(var(--grid-width) * 0.97);
   container-type:inline-size; margin:0; isolation:isolate; padding:3px 6px;
   transition: background-color var(--transtime) ease-out;
@@ -63,17 +70,18 @@ body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
 #time input:checked ~ p{color:var(--page-bg);}
 #time input:hover ~ p{color:var(--page-text); transition: all 0s}
 #time input:checked:hover ~ p{color:var(--button-hover);}
-#time:hover{background-color:var(--button-hover); color:var(--button);
+#time:hover{background-color:var(--button);
   outline:1.5px solid var(--border); outline-offset: -2px;
   transition: all 0s;}
-#theme{all:unset; aspect-ratio:1; border-radius:12px; fill:var(--page-text);
+#theme{all:unset; aspect-ratio:1; border-radius:12px; fill:var(--button-pressed-hover);
   position:absolute; top:10px; right:10px; padding:5px;
   transition: background-color var(--transtime) ease-out;}
-#theme:hover{fill: var(--button-pressed-hover); background-color: var(--button); outline:2px solid var(--border);
+#theme:hover{fill: var(--page-text); background-color: var(--button); outline:2px solid var(--border);
   transition: all 0s;}
 #theme svg{display:block; transition: fill var(--transtime) ease-out;}
-#linktree{font-size:smaller; border:1px solid transparent}
-#linktree:focus-visible{outline:2px solid var(--border)}
+#theme:hover svg{transition: all 0s;}
+#linktree{font-size:smaller; border:1px solid transparent; border-radius:8px; padding:4px 10px}
+#linktree:focus-visible{background-color: var(--button); outline: 1.5px solid var(--border)}
 </style>
 </head>
 <body>
