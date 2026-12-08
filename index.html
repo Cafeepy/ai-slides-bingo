@@ -22,7 +22,7 @@ body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
 #g button span{display:block;max-width:100%}
 #g button[aria-pressed=true]{background:var(--button-pressed);color:var(--button-pressed-text)}
 #g button:focus-visible{outline:2px solid var(--border); outline-offset:-2px;}
-#g button:hover{outline:1px solid var(--border); background-color:var(--button-hover)}
+#g button:hover{outline:2px solid var(--border); background-color:var(--button-hover)}
 #g button[aria-pressed=true]:hover{background-color: var(--button-pressed-hover);}
 #w{position:relative; width:var(--grid-width); container-type:inline-size}
 #w #g{width:100%}
@@ -40,19 +40,22 @@ body{padding:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
 }
 @keyframes dash {to{stroke-dashoffset: 0}}
 #l line.drawn{stroke-dashoffset: 0; animation:none}
-#t{all:unset;box-sizing:border-box;width:var(--grid-width);text-align:center;font-weight:bold;font-size:x-large;line-height:1.2;padding:2px 0;border-bottom:1px solid transparent}
-#t:hover,#t:focus{border-bottom:1px solid var(--border)}
+#t{all:unset; box-sizing:border-box; width:var(--grid-width); text-align:center; border-radius: 10px;
+  font-weight:bold; font-size:x-large; line-height:1.2; padding:2px 0; border:1px solid transparent; outline:0}
+#t:hover,#t:focus{outline:2px solid var(--border); outline-offset: -2px;}
 #s{all:unset; border-radius:8px; padding:4px 12px; cursor:pointer; color:var(--button-hover)}
-#s:hover{background-color:var(--button); color:var(--page-text)}
-#time{background-color:var(--page-bg); border-radius: 8px; border:0; width:calc(var(--grid-width) * 0.99); container-type:inline-size; margin:0; isolation:isolate; padding:3px 6px}
+#s:hover{background-color:var(--button); color:var(--page-text); outline:2px solid var(--border)}
+#s:focus-visible{outline:2px solid var(--border); outline-offset: -2px;}
+#time{background-color:var(--page-bg); border-radius: 8px; width:calc(var(--grid-width) * 0.97); container-type:inline-size; margin:0; isolation:isolate; padding:3px 6px}
 #time input{display:none}
 #time p{font-size:clamp(8px,2.25cqw,15px); display:inline-block; margin:0; color:var(--page-text);}
 #time input:checked ~ p{color:var(--page-bg)}
 #time input:hover ~ p{color:var(--page-text)}
 #time input:checked:hover ~ p{color:var(--button-hover)}
-#time:hover{background-color:var(--button); color:var(--button);}
+#time:hover{background-color:var(--button); color:var(--button); outline:2px solid var(--border); outline-offset: -2px;}
 #theme{all:unset; border-radius:8px; color: var(--button-hover); fill:var(--page-text); position:absolute; top:10px; right:10px;}
-#linktree{font-size:smaller;}
+#linktree{font-size:smaller; border:1px solid transparent}
+#linktree:focus-visible{outline:2px solid var(--border)}
 </style>
 </head>
 <body>
